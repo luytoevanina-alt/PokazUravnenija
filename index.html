@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: Показательные уравнения</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --accent-color: #ff6b6b;
+            --accent-hover: #ff5252;
+            --success-color: #20c997;
+            --border-color: #e9ecef;
+            --grid-color: #ced4da;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: var(--text-color);
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color), #feca57);
+            border-radius: 2px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--accent-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .equation-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* Поле для решения в клетку */
+        .solution-area {
+            width: 100%;
+            height: 200px;
+            background-color: #fff;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            resize: vertical; /* Позволяет пользователю растянуть поле, если нужно */
+            padding: 10px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            color: #333;
+            line-height: 20px; /* Выравнивание текста по клеткам */
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .solution-area:focus {
+            border-color: #74b9ff;
+            background-color: #fdfdfd;
+        }
+
+        /* Блок с ответом (скрыт по умолчанию) */
+        .answer-box {
+            display: none;
+            background-color: #e3fafc;
+            border-left: 5px solid var(--success-color);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .answer-box.show {
+            display: block;
+        }
+
+        /* Блок с решением (скрыт по умолчанию) */
+        .detailed-solution {
+            display: none;
+            background-color: #f1f3f5;
+            border: 1px dashed #adb5bd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.6;
+            animation: slideDown 0.4s ease;
+        }
+
+        .detailed-solution.show {
+            display: block;
+        }
+
+        .detailed-solution p {
+            margin: 0 0 10px 0;
+        }
+        
+        .detailed-solution p:last-child {
+            margin-bottom: 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: auto;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-check {
+            background-color: #74b9ff;
+            color: white;
+        }
+
+        .btn-check:hover {
+            background-color: #0984e3;
+        }
+
+        .btn-solution {
+            background-color: #feca57;
+            color: #2c3e50;
+        }
+
+        .btn-solution:hover {
+            background-color: #ff9f43;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Адаптивность для небольших экранов */
+        @media (max-width: 992px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Тренажёр: Показательные уравнения</h1>
+        <p style="color: #6c757d; font-size: 1.1rem;">Вариант 1. Реши уравнения в тетради, запиши ответ и проверь себя.</p>
+        <p style="margin-top: 10px;"><a href="https://vk.ru/country_tutor" target="_blank" rel="noopener noreferrer" style="color: var(--accent-color); text-decoration: none; font-size: 0.9rem;">Наша группа ВКонтакте →</a></p>
+    </header>
+
+    <div class="grid-layout">
+
+        <!-- Задание 1 -->
+        <div class="card">
+            <div class="equation-title">1) \(2^x + 2^{x+3} = 9\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans1">
+                Ответ: <span style="color: var(--success-color);">x = 0</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol1">
+                <p><strong>Решение:</strong></p>
+                <p>Вынесем общий множитель \(2^x\) за скобки:</p>
+                <p>\(2^x(1 + 2^3) = 9\)</p>
+                <p>\(2^x(1 + 8) = 9\)</p>
+                <p>\(2^x \cdot 9 = 9\)</p>
+                <p>\(2^x = 1\)</p>
+                <p>\(2^x = 2^0 \Rightarrow x = 0\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans1')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol1')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 2 -->
+        <div class="card">
+            <div class="equation-title">2) \(16^{x+9} - 8 = -7\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans2">
+                Ответ: <span style="color: var(--success-color);">x = -9</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol2">
+                <p><strong>Решение:</strong></p>
+                <p>Перенесем -8 в правую часть:</p>
+                <p>\(16^{x+9} = -7 + 8\)</p>
+                <p>\(16^{x+9} = 1\)</p>
+                <p>Любое число в нулевой степени равно 1:</p>
+                <p>\(16^{x+9} = 16^0\)</p>
+                <p>\(x + 9 = 0 \Rightarrow x = -9\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans2')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol2')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 3 -->
+        <div class="card">
+            <div class="equation-title">3) \(5^{2x-1} + 2^{2x} - 5^{2x} + 2^{2x+2} = 0\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans3">
+                Ответ: <span style="color: var(--success-color);">x = 1</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol3">
+                <p><strong>Решение:</strong></p>
+                <p>Сгруппируем слагаемые с основанием 5 и основанием 2:</p>
+                <p>\((5^{2x-1} - 5^{2x}) + (2^{2x} + 2^{2x+2}) = 0\)</p>
+                <p>Вынесем общие множители:</p>
+                <p>\(5^{2x}(5^{-1} - 1) + 2^{2x}(1 + 2^2) = 0\)</p>
+                <p>\(5^{2x}(1/5 - 1) + 2^{2x}(1 + 4) = 0\)</p>
+                <p>\(5^{2x}(-4/5) + 2^{2x} \cdot 5 = 0\)</p>
+                <p>\(2^{2x} \cdot 5 = 5^{2x} \cdot (4/5)\)</p>
+                <p>Разделим обе части на \(5 \cdot 5^{2x}\):</p>
+                <p>\((2/5)^{2x} = 4/25\)</p>
+                <p>\((2/5)^{2x} = (2/5)^2\)</p>
+                <p>\(2x = 2 \Rightarrow x = 1\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans3')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol3')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 4 -->
+        <div class="card">
+            <div class="equation-title">4) \(8^{x-9} = 64\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans4">
+                Ответ: <span style="color: var(--success-color);">x = 11</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol4">
+                <p><strong>Решение:</strong></p>
+                <p>Представим 8 и 64 как степени двойки: \(8 = 2^3\), \(64 = 2^6\).</p>
+                <p>\((2^3)^{x-9} = 2^6\)</p>
+                <p>\(2^{3(x-9)} = 2^6\)</p>
+                <p>\(3(x - 9) = 6\)</p>
+                <p>\(x - 9 = 2 \Rightarrow x = 11\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans4')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol4')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 5 -->
+        <div class="card">
+            <div class="equation-title">5) \((17^{\sqrt{x^2+2x-8}})^{x+3} = 1\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans5">
+                Ответ: <span style="color: var(--success-color);">x = -4; -3; 2</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol5">
+                <p><strong>Решение:</strong></p>
+                <p>Уравнение вида \(a^b = 1\) (где \(a \neq 1\)) имеет место, если показатель степени равен 0.</p>
+                <p>\(\sqrt{x^2+2x-8} \cdot (x+3) = 0\)</p>
+                <p>Это дает два случая:</p>
+                <p>1) \(x + 3 = 0 \Rightarrow x = -3\)</p>
+                <p>2) \(\sqrt{x^2+2x-8} = 0 \Rightarrow x^2+2x-8 = 0\)</p>
+                <p>По теореме Виета корни: \(x_1 = -4\), \(x_2 = 2\).</p>
+                <p><em>Проверка ОДЗ:</em> подкоренное выражение \(x^2+2x-8 \ge 0\). Корни -4, -3, 2 удовлетворяют этому условию.</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans5')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol5')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 6 -->
+        <div class="card">
+            <div class="equation-title">6) \(9^x - 3^{x+1} = 54\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans6">
+                Ответ: <span style="color: var(--success-color);">x = 2</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol6">
+                <p><strong>Решение:</strong></p>
+                <p>Представим \(9^x\) как \((3^2)^x = 3^{2x}\):</p>
+                <p>\(3^{2x} - 3 \cdot 3^x - 54 = 0\)</p>
+                <p>Пусть \(t = 3^x\), где \(t > 0\):</p>
+                <p>\(t^2 - 3t - 54 = 0\)</p>
+                <p>\(D = 9 + 216 = 225\)</p>
+                <p>\(t_{1,2} = (3 \pm 15) / 2\)</p>
+                <p>\(t_1 = 9\), \(t_2 = -6\) (не подходит, так как \(t > 0\))</p>
+                <p>Вернемся к \(x\): \(3^x = 9 \Rightarrow 3^x = 3^2 \Rightarrow x = 2\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans6')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol6')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 7 -->
+        <div class="card">
+            <div class="equation-title">7) \(5^{3-2x} = 0,5 \cdot 10^{3-2x}\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans7">
+                Ответ: <span style="color: var(--success-color);">x = 1</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol7">
+                <p><strong>Решение:</strong></p>
+                <p>Разделим обе части на \(10^{3-2x}\):</p>
+                <p>\(5^{3-2x} / 10^{3-2x} = 0,5\)</p>
+                <p>\((5/10)^{3-2x} = 0,5\)</p>
+                <p>\(0,5^{3-2x} = 0,5^1\)</p>
+                <p>\(3 - 2x = 1\)</p>
+                <p>\(-2x = -2 \Rightarrow x = 1\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans7')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol7')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 8 -->
+        <div class="card">
+            <div class="equation-title">8) \(3^{x+3} = 27\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans8">
+                Ответ: <span style="color: var(--success-color);">x = 0</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol8">
+                <p><strong>Решение:</strong></p>
+                <p>\(3^{x+3} = 3^3\)</p>
+                <p>\(x + 3 = 3\)</p>
+                <p>\(x = 0\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans8')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol8')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 9 -->
+        <div class="card">
+            <div class="equation-title">9) \(6^{3-x} = 0,6 \cdot 10^{3-x}\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans9">
+                Ответ: <span style="color: var(--success-color);">x = 2</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol9">
+                <p><strong>Решение:</strong></p>
+                <p>Разделим обе части на \(10^{3-x}\):</p>
+                <p>\(6^{3-x} / 10^{3-x} = 0,6\)</p>
+                <p>\((6/10)^{3-x} = 0,6\)</p>
+                <p>\(0,6^{3-x} = 0,6^1\)</p>
+                <p>\(3 - x = 1\)</p>
+                <p>\(x = 2\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans9')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol9')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 10 -->
+        <div class="card">
+            <div class="equation-title">10) \(\frac{5^x - 4}{5} = \frac{3 - 5^{x-1}}{2 \cdot 5^x}\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans10">
+                Ответ: <span style="color: var(--success-color);">x = 1</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol10">
+                <p><strong>Решение:</strong></p>
+                <p>Перепишем уравнение: \((5^x - 4) / 5 = (3 - 5^x/5) / (2 \cdot 5^x)\)</p>
+                <p>Умножим обе части на \(10 \cdot 5^x\):</p>
+                <p>\(2 \cdot 5^x \cdot (5^x - 4) = 5 \cdot (3 - 5^x/5)\)</p>
+                <p>\(2 \cdot 5^{2x} - 8 \cdot 5^x = 15 - 5^x\)</p>
+                <p>\(2 \cdot 5^{2x} - 7 \cdot 5^x - 15 = 0\)</p>
+                <p>Пусть \(t = 5^x\), \(t > 0\):</p>
+                <p>\(2t^2 - 7t - 15 = 0\)</p>
+                <p>\(D = 49 - 4 \cdot 2 \cdot (-15) = 169\)</p>
+                <p>\(t_{1,2} = (7 \pm 13) / 4\)</p>
+                <p>\(t_1 = 5\), \(t_2 = -1,5\) (не подходит)</p>
+                <p>\(5^x = 5^1 \Rightarrow x = 1\)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans10')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol10')">Показать решение</button>
+            </div>
+        </div>
+
+        <!-- Задание 11 -->
+        <div class="card">
+            <div class="equation-title">11) \(3^x = -2x + 13\)</div>
+            <textarea class="solution-area" placeholder="Запиши здесь своё решение..."></textarea>
+            
+            <div class="answer-box" id="ans11">
+                Ответ: <span style="color: var(--success-color);">x = 2</span>
+            </div>
+            
+            <div class="detailed-solution" id="sol11">
+                <p><strong>Решение:</strong></p>
+                <p>Уравнение решается графически или методом подбора. Левая часть — возрастающая функция, правая — убывающая, значит корень единственный.</p>
+                <p>Проверяем целые значения:</p>
+                <p>\(x = 1: 3^1 = 3\), \(-2(1) + 13 = 11\) (не равно)</p>
+                <p>\(x = 2: 3^2 = 9\), \(-2(2) + 13 = 9\) (равно)</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-check" onclick="toggleAnswer('ans11')">Показать ответ</button>
+                <button class="btn-solution" onclick="toggleSolution('sol11')">Показать решение</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Подключение MathJax для красивого отображения формул -->
+<script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']]
+        },
+        svg: {
+            fontCache: 'global'
+        }
+    };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<!-- Скрипт для работы кнопок -->
+<script>
+    function toggleAnswer(id) {
+        const element = document.getElementById(id);
+        if (element.classList.contains('show')) {
+            element.classList.remove('show');
+            event.target.textContent = 'Показать ответ';
+        } else {
+            element.classList.add('show');
+            event.target.textContent = 'Скрыть ответ';
+        }
+    }
+
+    function toggleSolution(id) {
+        const element = document.getElementById(id);
+        if (element.classList.contains('show')) {
+            element.classList.remove('show');
+            event.target.textContent = 'Показать решение';
+        } else {
+            element.classList.add('show');
+            event.target.textContent = 'Скрыть решение';
+            // Перерендер формул внутри блока, если они там есть (для MathJax)
+            if (window.MathJax) {
+                MathJax.typesetPromise([element]);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
